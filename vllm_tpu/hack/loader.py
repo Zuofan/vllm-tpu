@@ -117,7 +117,7 @@ def _prepare_weights(
     else:
         hf_folder = model_name_or_path
 
-    hf_config = get_config(hf_folder, trust_remote_code = True) # Load the ​**config.json** file from a Hugging Face model directory
+    hf_config = get_config(hf_folder, trust_remote_code=self.model_config.trust_remote_code)
     quantization_config = getattr(hf_config, "quantization_config", None)
     if quantization_config:
         reorder_id = weight_reorder(hf_folder, quantization_config.get('quant_method', None), hf_config.torch_dtype, quantization_config.get('group_size', None))
