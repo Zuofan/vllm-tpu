@@ -29,7 +29,7 @@ def find_sccl_library() -> str:
         environment variable, or we find the library file brought by PyTorch.
         After importing `torch_tpu`, `libsccl.so can be found by `ctypes` automatically.
         """
-        so_file = os.environ.get("VLLM_NCCL_SO_PATH", None)
+        so_file = os.environ.get("VLLM_SCCL_SO_PATH", None)
 
         # manually load the sccl library
         if so_file:
@@ -39,8 +39,15 @@ def find_sccl_library() -> str:
         else:
             import subprocess
 
-            cmd = "python3 -m pip show torch_tpu | grep Location | awk '{print $2}'"
-            torch_tpu_dist_path = subprocess.check_output(cmd, shell=True, text=True).strip()
+            pip_output = subprocess.check_output(
+                ["python3", "-m", "pip", "show", "torch_tpu"],
+                text=True,
+            )
+            torch_tpu_dist_path = ""
+            for line in pip_output.splitlines():
+                if line.startswith("Location:"):
+                    torch_tpu_dist_path = line.split(":", 1)[1].strip()
+                    break
             so_file = f"{torch_tpu_dist_path}/torch_tpu/lib/libsccl.so"
             logger.info("Found sccl from library %s", so_file)
         return so_file

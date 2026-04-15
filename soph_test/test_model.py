@@ -179,7 +179,7 @@ def collect_meta():
     try:
         # get SN number
         driver = subprocess.check_output(
-            "/opt/tpuv7/tpuv7-current/bin/test_tpuv7_manager 0 1", shell=True
+            ["/opt/tpuv7/tpuv7-current/bin/test_tpuv7_manager", "0", "1"],
         ).decode("utf-8")
     except subprocess.CalledProcessError as e:
         logger.error(f"Failed to collect driver version info: {e}")
@@ -191,7 +191,13 @@ def collect_meta():
         cpu=collect_cpu_performance(),
         tpu=versions(),
         torch=torch_version_info,
-        sys_env=dict(os.environ),
+        sys_env={
+            k: v for k, v in os.environ.items()
+            if k.upper() not in (
+                "API_KEY", "SECRET_KEY", "AWS_SECRET_ACCESS_KEY",
+                "AWS_ACCESS_KEY_ID", "TOKEN", "PASSWORD", "CREDENTIALS",
+            )
+        },
         driver=driver,
         vllm={
             "v1": os.getenv("VLLM_USE_V1", 0),
